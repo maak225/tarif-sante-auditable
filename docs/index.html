@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarif santé auditable — Marie Ange Kouame</title>
+<meta name="description" content="Tarification d'une complémentaire santé à partir des données publiques de l'Assurance Maladie, avec audit d'équité et d'explicabilité (AI Act).">
+<style>
+  :root {
+    --encre: #1c2430; --doux: #5b6675; --trait: #e3e7ec; --fond: #f6f7f9;
+    --carte: #ffffff; --accent: #0f6e6a; --accent-clair: #e3f2f1; --alerte: #9a5b00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         color: var(--encre); background: var(--fond); line-height: 1.55; }
+  header { background: var(--encre); color: #fff; padding: 48px 24px 40px; }
+  .conteneur { max-width: 980px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.01em; }
+  header p { margin: 0; color: #c9d1db; max-width: 720px; }
+  header .auteur { margin-top: 18px; font-size: 0.95rem; color: #fff; }
+  header .liens a { color: #9fe0db; margin-right: 18px; text-decoration: none; font-weight: 600; }
+  main { padding: 32px 24px 64px; }
+  section { margin-bottom: 36px; }
+  h2 { font-size: 1.25rem; margin: 0 0 6px; }
+  .chapeau { color: var(--doux); margin: 0 0 18px; }
+  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 24px; }
+  .simulateur { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 760px) { .simulateur { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 0.85rem; color: var(--doux); margin: 0 0 4px; font-weight: 600; }
+  select { width: 100%; padding: 10px 12px; margin-bottom: 16px; font-size: 1rem; border: 1px solid var(--trait);
+           border-radius: 8px; background: #fff; color: var(--encre); }
+  .prix { font-size: 2.6rem; font-weight: 700; color: var(--accent); margin: 4px 0 0; }
+  .prix small { font-size: 1rem; color: var(--doux); font-weight: 500; }
+  .annuel { color: var(--doux); margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  td { padding: 8px 0; border-bottom: 1px solid var(--trait); }
+  td.valeur { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+  tr.total td { border-bottom: none; font-weight: 700; }
+  .grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .grille { grid-template-columns: 1fr; } }
+  .grille .carte h3 { margin: 0 0 6px; font-size: 1rem; }
+  .grille .carte p { margin: 0; color: var(--doux); font-size: 0.95rem; }
+  ul.audit { margin: 0; padding-left: 20px; }
+  ul.audit li { margin-bottom: 8px; }
+  ol.etapes { margin: 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  @media (max-width: 760px) { ol.etapes { columns: 1; } }
+  ol.etapes li { margin-bottom: 6px; break-inside: avoid; }
+  .note { background: var(--accent-clair); border-radius: 8px; padding: 12px 14px; font-size: 0.9rem; margin-top: 16px; }
+  .limites { color: var(--doux); font-size: 0.95rem; }
+  code { background: var(--fond); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  footer { text-align: center; color: var(--doux); font-size: 0.85rem; padding: 0 24px 40px; }
+  #erreur { color: var(--alerte); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="conteneur">
+    <h1>Tarif santé auditable</h1>
+    <p>Construire le tarif d'une complémentaire santé à partir des données publiques de l'Assurance Maladie,
+       puis vérifier qu'il est équitable et explicable, comme l'exigera l'AI Act pour la tarification en assurance santé.</p>
+    <p class="auteur">Projet personnel de <strong>Marie Ange Kouame</strong> — data, actuariat et architecture logicielle</p>
+    <p class="liens" style="margin-top:14px"><a id="lien-code" href="#">Code source sur GitHub</a><a href="#methode">Méthode</a><a href="#audit">Audit</a></p>
+  </div>
+</header>
+
+<main class="conteneur">
+
+  <section>
+    <h2>Simulateur de tarif</h2>
+    <p class="chapeau">Choisissez un profil : le prix s'affiche avec son explication, multiplicateur par multiplicateur.</p>
+    <div class="carte simulateur">
+      <div>
+        <label for="age">Tranche d'âge</label>
+        <select id="age"></select>
+        <label for="region">Région de résidence</label>
+        <select id="region"></select>
+        <label for="formule">Formule</label>
+        <select id="formule"></select>
+        <p class="limites">Le sexe n'est pas une variable du tarif : il est interdit en tarification
+          (arrêt Test-Achats, 2012). Il sert uniquement à l'audit d'équité.</p>
+      </div>
+      <div>
+        <label>Cotisation mensuelle TTC</label>
+        <p class="prix" id="prix">—</p>
+        <p class="annuel" id="annuel"></p>
+        <table id="decomposition"></table>
+        <p class="note">Avec un modèle multiplicatif (GLM), cette explication est exacte : le prix est littéralement
+          ce produit. C'est ce qui permet d'expliquer chaque cotisation à un assuré ou à un contrôleur.</p>
+      </div>
+    </div>
+    <p id="erreur"></p>
+  </section>
+
+  <section>
+    <h2>Ce que montre le projet</h2>
+    <p class="chapeau">Une chaîne complète, de la donnée brute au tarif contrôlé.</p>
+    <div class="grille">
+      <div class="carte"><h3>Data engineering</h3>
+        <p>Pipeline sur environ 900 millions de lignes Open DAMIR (24 fichiers mensuels) : contrôles de qualité,
+           neutralisation des doublons, vision survenance, journal de bouclage, référentiel de 1 570 prestations.</p></div>
+      <div class="carte"><h3>Tarification actuarielle</h3>
+        <p>Portefeuille de 100 000 assurés calibré sur les données réelles, prime pure, GLM Tweedie avec interaction
+           âge × formule validé contre un gradient boosting, projection, chargements et taxe.</p></div>
+      <div class="carte"><h3>Audit d'équité (AI Act)</h3>
+        <p>Décomposition de l'écart de prix femmes/hommes, détection de variables proxy, mesure de la solidarité
+           entre les sexes, explicabilité exacte de chaque prix. L'audit accepte n'importe quelle grille tarifaire.</p></div>
+      <div class="carte"><h3>Optimisation et architecture</h3>
+        <p>Ajustement du tarif sous contraintes commerciales par programmation linéaire, puis service de
+           tarification exposé par une API REST Spring Boot, conteneurisée avec Docker.</p></div>
+    </div>
+  </section>
+
+  <section id="audit">
+    <h2>Audit du tarif</h2>
+    <p class="chapeau">Les chiffres clés produits par le script d'audit sur le tarif final.</p>
+    <div class="carte"><ul class="audit" id="audit-liste"></ul></div>
+  </section>
+
+  <section id="methode">
+    <h2>Méthode en 10 étapes</h2>
+    <div class="carte">
+      <ol class="etapes">
+        <li>Comprendre la complémentaire santé et la prime pure</li>
+        <li>Explorer Open DAMIR et ses limites</li>
+        <li>Pipeline de données (DuckDB, Parquet), population INSEE</li>
+        <li>Portefeuille de 100 000 assurés fictifs calibré</li>
+        <li>Prime pure et effet de composition</li>
+        <li>GLM Tweedie, comparaison avec un gradient boosting</li>
+        <li>Tarif commercial : équilibre, projection, chargements, TSA</li>
+        <li>Audit d'équité et d'explicabilité</li>
+        <li>Ajustement sous contraintes (programmation linéaire)</li>
+        <li>Publication : API Spring Boot et cette page</li>
+      </ol>
+      <p class="limites" style="margin-top:16px"><strong>Limites assumées.</strong> Données publiques agrégées
+        (et non contrats individuels), portefeuille simulé, garanties hypothétiques, hospitalisation
+        partiellement observée, une seule année de soins (2024). Le tarif illustre une méthode ; il n'est pas
+        destiné à être commercialisé.</p>
+      <p class="limites" id="hypotheses"></p>
+    </div>
+  </section>
+
+</main>
+
+<footer>Données : Assurance Maladie (Open DAMIR), INSEE, DREES. <span id="version"></span></footer>
+
+<script>
+  // Le tarif est lu dans tarif.json, exporté depuis Python (script 14) — le même fichier que l'API Java.
+  const euro = v => v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  const coef = v => "× " + v.toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+
+  // Lien vers le code : déduit de l'adresse GitHub Pages (utilisateur.github.io/depot)
+  const hote = location.hostname.split(".")[0];
+  const depot = location.pathname.split("/").filter(Boolean)[0];
+  if (location.hostname.endsWith("github.io") && depot) {
+    document.getElementById("lien-code").href = `https://github.com/${hote}/${depot}`;
+  }
+
+  fetch("tarif.json")
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(t => {
+      const remplir = (id, options) => {
+        const s = document.getElementById(id);
+        options.forEach(([valeur, texte]) => s.add(new Option(texte, valeur)));
+      };
+      remplir("age", t.tranches_age.map(a => [a.code, a.libelle]));
+      remplir("region", t.regions.map(r => [r.code, r.libelle]));
+      remplir("formule", t.formules.map(f => [f, f]));
+      document.getElementById("age").value = "50";
+      document.getElementById("region").value = "53";
+      document.getElementById("formule").value = "Confort";
+
+      const calculer = () => {
+        const age = document.getElementById("age").value;
+        const region = document.getElementById("region").value;
+        const formule = document.getElementById("formule").value;
+        const cF = t.coef_formule[formule], cA = t.coef_age[formule][age], cR = t.coef_region[region];
+        const exact = t.base * cF * cA * cR;
+        const mensuel = Math.round(exact / t.arrondi) * t.arrondi;
+        const libAge = t.tranches_age.find(a => String(a.code) === age).libelle;
+        const libReg = t.regions.find(r => String(r.code) === region).libelle;
+
+        document.getElementById("prix").innerHTML = euro(mensuel) + " <small>par mois</small>";
+        document.getElementById("annuel").textContent = "soit " + euro(mensuel * 12) + " par an";
+        document.getElementById("decomposition").innerHTML = `
+          <tr><td>Prix de référence (40-49 ans, Île-de-France, Essentiel)</td><td class="valeur">${euro(t.base)}</td></tr>
+          <tr><td>Formule ${formule}</td><td class="valeur">${coef(cF)}</td></tr>
+          <tr><td>Âge ${libAge} (dans la formule ${formule})</td><td class="valeur">${coef(cA)}</td></tr>
+          <tr><td>Région ${libReg}</td><td class="valeur">${coef(cR)}</td></tr>
+          <tr class="total"><td>Prix exact, puis arrondi aux 10 centimes</td><td class="valeur">${euro(exact)} → ${euro(mensuel)}</td></tr>`;
+      };
+      ["age", "region", "formule"].forEach(id => document.getElementById(id).addEventListener("change", calculer));
+      calculer();
+
+      document.getElementById("audit-liste").innerHTML =
+        t.audit.map(l => `<li>${l.replace(/`/g, "")}</li>`).join("") || "<li>Audit non disponible.</li>";
+      const h = t.hypotheses;
+      const pct = v => (typeof v === "number" ? (100 * v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " %" : v);
+      document.getElementById("hypotheses").innerHTML = `<strong>Hypothèses du tarif.</strong>
+        Coûts de soins ${h["Année des données"]}, tarif ${h["Année du tarif"]} ; dérive ${pct(h["Dérive annuelle"])} par an ;
+        frais ${pct(h["Frais"])} et marge ${pct(h["Marge"])} de la prime hors taxe ; TSA ${pct(h["TSA"])}.
+        Règles commerciales : ${h["Règles commerciales"]}.`;
+      document.getElementById("version").textContent = "Version du tarif : " + t.version + ".";
+    })
+    .catch(e => {
+      document.getElementById("erreur").textContent =
+        "Le fichier tarif.json n'a pas pu être chargé (" + e.message + "). " +
+        "En local, ouvrez la page via un petit serveur : python3 -m http.server --directory docs";
+    });
+</script>
+</body>
+</html>

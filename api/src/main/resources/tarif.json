@@ -1,0 +1,175 @@
+{
+  "nom": "Tarif santé auditable",
+  "version": "2026-11-29",
+  "unite": "euros TTC par mois et par assuré",
+  "arrondi": 0.1,
+  "formule_de_calcul": "base × coef_formule × coef_age[formule] × coef_region",
+  "reference": {
+    "tranche_age": 40,
+    "region": 11,
+    "formule": "Essentiel"
+  },
+  "base": 31.475833,
+  "formules": [
+    "Essentiel",
+    "Confort",
+    "Premium"
+  ],
+  "tranches_age": [
+    {
+      "code": 0,
+      "libelle": "0-19 ans"
+    },
+    {
+      "code": 20,
+      "libelle": "20-29 ans"
+    },
+    {
+      "code": 30,
+      "libelle": "30-39 ans"
+    },
+    {
+      "code": 40,
+      "libelle": "40-49 ans"
+    },
+    {
+      "code": 50,
+      "libelle": "50-59 ans"
+    },
+    {
+      "code": 60,
+      "libelle": "60-69 ans"
+    },
+    {
+      "code": 70,
+      "libelle": "70-79 ans"
+    },
+    {
+      "code": 80,
+      "libelle": "80 ans et plus"
+    }
+  ],
+  "regions": [
+    {
+      "code": 84,
+      "libelle": "Auvergne-Rhône-Alpes"
+    },
+    {
+      "code": 27,
+      "libelle": "Bourgogne-Franche-Comté"
+    },
+    {
+      "code": 53,
+      "libelle": "Bretagne"
+    },
+    {
+      "code": 24,
+      "libelle": "Centre-Val de Loire"
+    },
+    {
+      "code": 44,
+      "libelle": "Grand Est"
+    },
+    {
+      "code": 32,
+      "libelle": "Hauts-de-France"
+    },
+    {
+      "code": 28,
+      "libelle": "Normandie"
+    },
+    {
+      "code": 75,
+      "libelle": "Nouvelle-Aquitaine"
+    },
+    {
+      "code": 76,
+      "libelle": "Occitanie"
+    },
+    {
+      "code": 5,
+      "libelle": "Outre-mer"
+    },
+    {
+      "code": 52,
+      "libelle": "Pays de la Loire"
+    },
+    {
+      "code": 93,
+      "libelle": "Provence-Alpes-Côte d'Azur et Corse"
+    },
+    {
+      "code": 11,
+      "libelle": "Île-de-France"
+    }
+  ],
+  "coef_formule": {
+    "Essentiel": 1.0,
+    "Confort": 2.547086,
+    "Premium": 3.813058
+  },
+  "coef_age": {
+    "Essentiel": {
+      "0": 0.944614,
+      "20": 0.847476,
+      "30": 0.910434,
+      "40": 1.0,
+      "50": 1.086204,
+      "60": 1.086204,
+      "70": 1.101771,
+      "80": 1.101771
+    },
+    "Confort": {
+      "0": 0.780263,
+      "20": 0.737532,
+      "30": 0.848658,
+      "40": 1.0,
+      "50": 1.213843,
+      "60": 1.274359,
+      "70": 1.4407,
+      "80": 1.4407
+    },
+    "Premium": {
+      "0": 0.670282,
+      "20": 0.619096,
+      "30": 0.833638,
+      "40": 1.0,
+      "50": 1.233914,
+      "60": 1.421502,
+      "70": 1.705936,
+      "80": 1.705936
+    }
+  },
+  "coef_region": {
+    "11": 1.0,
+    "24": 0.851103,
+    "27": 0.848111,
+    "28": 0.85338,
+    "32": 0.88147,
+    "44": 0.934182,
+    "52": 0.851473,
+    "53": 0.821159,
+    "75": 0.904954,
+    "76": 0.927193,
+    "84": 0.932832,
+    "93": 0.992428,
+    "5": 0.5913
+  },
+  "hypotheses": {
+    "Année des données": 2024.0,
+    "Année du tarif": 2027.0,
+    "Dérive annuelle": 0.05,
+    "Frais": 0.21,
+    "Marge": 0.03,
+    "TSA": 0.1327,
+    "Coefficient d'équilibre": 1.0001,
+    "Coefficient de projection": 1.1576,
+    "Règles commerciales": "prix croissant avec l'âge dès 20 ans ; +10 % minimum entre formules ; 80 ans et + ≤ 3 × 20-29 ans ; encaissement inchangé"
+  },
+  "audit": [
+    "Écart de prix moyen femmes / hommes : +6.3 % (72.57 € contre 68.28 € par mois)",
+    "Décomposition de l'écart : écart brut +6.3 % ; à âge égal +0.0 % ; à âge et formule égaux -0.0 % ; à profil tarifaire égal +0.0 %",
+    "Capacité des variables du tarif à deviner le sexe : AUC 0.534 (âge 0.535, région 0.494, formule 0.515)",
+    "Coût observé / prime pure : hommes 92.7 % ; femmes 106.4 %"
+  ]
+}
