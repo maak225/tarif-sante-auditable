@@ -1,212 +1,736 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tarif santé auditable — Marie Ange Kouame</title>
-<meta name="description" content="Tarification d'une complémentaire santé à partir des données publiques de l'Assurance Maladie, avec audit d'équité et d'explicabilité (AI Act).">
+<meta name="description" content="Le tarif d'une complémentaire santé construit à partir des données de l'Assurance Maladie, expliqué multiplication par multiplication et audité pour l'équité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,650;12..96,750&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --encre: #1c2430; --doux: #5b6675; --trait: #e3e7ec; --fond: #f6f7f9;
-    --carte: #ffffff; --accent: #0f6e6a; --accent-clair: #e3f2f1; --alerte: #9a5b00;
+    --papier: #F5F7F6;
+    --blanc: #FFFFFF;
+    --encre: #142430;
+    --encre-2: #4A5B66;
+    --filet: #CCD6D3;
+    --vert: #0E7A63;
+    --vert-pale: #DDEEE8;
+    --ambre: #8A5A00;
+    --ambre-pale: #F6ECD9;
+    --titre: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --texte: "Literata", Georgia, serif;
+    --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --largeur: 72rem;
+    --colonne: 40rem;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-         color: var(--encre); background: var(--fond); line-height: 1.55; }
-  header { background: var(--encre); color: #fff; padding: 48px 24px 40px; }
-  .conteneur { max-width: 980px; margin: 0 auto; }
-  header h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.01em; }
-  header p { margin: 0; color: #c9d1db; max-width: 720px; }
-  header .auteur { margin-top: 18px; font-size: 0.95rem; color: #fff; }
-  header .liens a { color: #9fe0db; margin-right: 18px; text-decoration: none; font-weight: 600; }
-  main { padding: 32px 24px 64px; }
-  section { margin-bottom: 36px; }
-  h2 { font-size: 1.25rem; margin: 0 0 6px; }
-  .chapeau { color: var(--doux); margin: 0 0 18px; }
-  .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 24px; }
-  .simulateur { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-  @media (max-width: 760px) { .simulateur { grid-template-columns: 1fr; } }
-  label { display: block; font-size: 0.85rem; color: var(--doux); margin: 0 0 4px; font-weight: 600; }
-  select { width: 100%; padding: 10px 12px; margin-bottom: 16px; font-size: 1rem; border: 1px solid var(--trait);
-           border-radius: 8px; background: #fff; color: var(--encre); }
-  .prix { font-size: 2.6rem; font-weight: 700; color: var(--accent); margin: 4px 0 0; }
-  .prix small { font-size: 1rem; color: var(--doux); font-weight: 500; }
-  .annuel { color: var(--doux); margin: 0 0 16px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-  td { padding: 8px 0; border-bottom: 1px solid var(--trait); }
-  td.valeur { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
-  tr.total td { border-bottom: none; font-weight: 700; }
-  .grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  @media (max-width: 760px) { .grille { grid-template-columns: 1fr; } }
-  .grille .carte h3 { margin: 0 0 6px; font-size: 1rem; }
-  .grille .carte p { margin: 0; color: var(--doux); font-size: 0.95rem; }
-  ul.audit { margin: 0; padding-left: 20px; }
-  ul.audit li { margin-bottom: 8px; }
-  ol.etapes { margin: 0; padding-left: 22px; columns: 2; column-gap: 32px; }
-  @media (max-width: 760px) { ol.etapes { columns: 1; } }
-  ol.etapes li { margin-bottom: 6px; break-inside: avoid; }
-  .note { background: var(--accent-clair); border-radius: 8px; padding: 12px 14px; font-size: 0.9rem; margin-top: 16px; }
-  .limites { color: var(--doux); font-size: 0.95rem; }
-  code { background: var(--fond); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
-  footer { text-align: center; color: var(--doux); font-size: 0.85rem; padding: 0 24px 40px; }
-  #erreur { color: var(--alerte); }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--papier); color: var(--encre);
+    font-family: var(--texte); font-size: 1.0625rem; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--vert); text-underline-offset: 0.18em; }
+  a:hover { color: var(--encre); }
+  :focus-visible { outline: 3px solid var(--vert); outline-offset: 3px; border-radius: 2px; }
+  h1, h2, h3 { font-family: var(--titre); line-height: 1.1; margin: 0; font-weight: 650; letter-spacing: -0.015em; }
+  h1 { font-size: clamp(2.2rem, 4.6vw, 3.5rem); letter-spacing: -0.025em; }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 1rem; }
+  h3 { font-size: 1.3rem; }
+  p { margin: 0 0 1rem; }
+  .enveloppe { max-width: var(--largeur); margin: 0 auto; padding: 0 1.5rem; }
+  .prose { max-width: var(--colonne); }
+  .discret { color: var(--encre-2); }
+  .chiffre { font-family: var(--titre); font-variant-numeric: tabular-nums; }
+
+  /* ---------- En-tête ---------- */
+  .entete {
+    position: sticky; top: 0; z-index: 10; background: rgba(245,247,246,0.94);
+    backdrop-filter: blur(6px); border-bottom: 1px solid var(--filet);
+  }
+  .entete .enveloppe { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.75rem; }
+  .marque { font-family: var(--titre); font-weight: 650; color: var(--encre); text-decoration: none; font-size: 1.05rem; }
+  .marque span { display: inline-block; width: 0.8rem; height: 0.8rem; background: var(--vert); margin-right: 0.5rem; vertical-align: -0.02em;
+    clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%); }
+  .entete nav { display: flex; gap: 1.4rem; font-family: var(--titre); font-size: 0.95rem; }
+  .entete nav a { color: var(--encre-2); text-decoration: none; }
+  .entete nav a:hover { color: var(--vert); }
+  @media (max-width: 760px) { .entete nav { display: none; } }
+
+  /* ---------- Le calcul posé (élément signature) ---------- */
+  .calcul {
+    font-family: var(--titre); font-variant-numeric: tabular-nums;
+    display: grid; grid-template-columns: 1.6rem auto 1fr; column-gap: 0.9rem; row-gap: 0.55rem;
+    align-items: baseline;
+  }
+  .calcul .op { color: var(--vert); font-size: 1.5rem; font-weight: 500; text-align: center; }
+  .calcul .val { font-size: 1.75rem; font-weight: 500; text-align: right; white-space: nowrap; }
+  .calcul .lib { font-size: 1rem; color: var(--encre); line-height: 1.3; }
+  .calcul .lib small { display: block; color: var(--encre-2); font-size: 0.85rem; }
+  .calcul .barre { grid-column: 1 / -1; height: 0; border-top: 3px double var(--encre); margin: 0.35rem 0 0.2rem; }
+  .calcul .total .val, .calcul .val.total { font-size: clamp(2.6rem, 6vw, 3.6rem); font-weight: 750; color: var(--vert); letter-spacing: -0.02em; }
+  .calcul .op.total { font-size: 2rem; }
+  .calcul .lib.total { font-size: 1.05rem; }
+  .eclat { animation: eclat 0.9s ease-out; }
+  @keyframes eclat { from { background: var(--vert-pale); } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .eclat { animation: none; } }
+
+  /* ---------- Ouverture ---------- */
+  .ouverture { padding: 4.5rem 0 3rem; }
+  .ouverture .haut { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 4rem; align-items: center; }
+  .ouverture .chapo { font-size: 1.15rem; margin-top: 1.4rem; max-width: 34rem; }
+  .fiche {
+    background: var(--blanc); border: 1px solid var(--filet); border-left: 6px solid var(--vert);
+    padding: 1.8rem 2rem 1.6rem;
+  }
+  .fiche .qui { font-family: var(--titre); color: var(--encre-2); margin: 0 0 1.2rem; font-size: 0.98rem; }
+  .fiche .qui strong { color: var(--encre); font-weight: 650; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem; }
+  .bouton {
+    font-family: var(--titre); font-weight: 650; font-size: 1rem; text-decoration: none;
+    padding: 0.8rem 1.3rem; border: 2px solid var(--encre); color: var(--encre); background: transparent; display: inline-block;
+  }
+  .bouton.plein { background: var(--encre); color: var(--papier); }
+  .bouton:hover { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
+  .signature { margin-top: 1.6rem; font-size: 0.95rem; color: var(--encre-2); }
+  .reperes { border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); margin-top: 3.5rem; }
+  .reperes dl { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
+  .reperes div { padding: 1.2rem 1.2rem 1.2rem 0; }
+  .reperes div + div { border-left: 1px solid var(--filet); padding-left: 1.2rem; }
+  .reperes dt { font-family: var(--titre); font-size: 1.7rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .reperes dd { margin: 0.2rem 0 0; color: var(--encre-2); font-size: 0.95rem; line-height: 1.4; }
+  @media (max-width: 900px) {
+    .ouverture .haut { grid-template-columns: minmax(0,1fr); gap: 2.5rem; }
+    .reperes dl { grid-template-columns: 1fr 1fr; }
+    .reperes div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .reperes div:nth-child(n+3) { border-top: 1px solid var(--filet); }
+  }
+
+  /* ---------- Sections ---------- */
+  section.bloc { padding: 4.5rem 0; border-top: 1px solid var(--filet); }
+  section.bloc.fonce { background: var(--encre); color: var(--papier); border-top: 0; }
+  section.bloc.fonce a { color: #8FD3C1; }
+  section.bloc.fonce .discret { color: #AFC0C7; }
+  .intro { max-width: var(--colonne); margin-bottom: 2.5rem; font-size: 1.1rem; }
+
+  /* Simulateur */
+  .reglages { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; margin-bottom: 2rem; }
+  .reglages label { display: flex; flex-direction: column; gap: 0.35rem; font-family: var(--titre); font-weight: 500; font-size: 0.95rem; color: var(--encre-2); }
+  select {
+    max-width: 100%;
+    font-family: var(--titre); font-size: 1.05rem; color: var(--encre); background: var(--blanc);
+    border: 1px solid var(--encre-2); padding: 0.6rem 2.4rem 0.6rem 0.8rem; min-width: 15rem; border-radius: 0;
+    appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--encre) 50%), linear-gradient(135deg, var(--encre) 50%, transparent 50%);
+    background-position: calc(100% - 1.1rem) 52%, calc(100% - 0.75rem) 52%; background-size: 0.35rem 0.35rem; background-repeat: no-repeat;
+  }
+  .formules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--filet); background: var(--blanc); }
+  .formule {
+    all: unset; box-sizing: border-box; cursor: pointer; padding: 1.5rem 1.5rem 1.4rem; border-top: 5px solid transparent;
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .formule + .formule { border-left: 1px solid var(--filet); }
+  .formule:hover { background: #FAFCFB; }
+  .formule:focus-visible { outline: 3px solid var(--vert); outline-offset: -3px; }
+  .formule[aria-pressed="true"] { border-top-color: var(--vert); background: #F2F8F6; }
+  .formule .nom { font-family: var(--titre); font-weight: 650; font-size: 1.2rem; }
+  .formule .prix { font-family: var(--titre); font-variant-numeric: tabular-nums; font-size: 2.3rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin-top: 0.4rem; }
+  .formule .prix small { font-size: 1rem; font-weight: 500; color: var(--encre-2); letter-spacing: 0; }
+  .formule .an { font-size: 0.9rem; color: var(--encre-2); margin-bottom: 0.8rem; }
+  .formule ul { list-style: none; margin: 0; padding: 0; font-size: 0.92rem; line-height: 1.45; }
+  .formule li { padding: 0.45rem 0; border-top: 1px dotted var(--filet); display: flex; justify-content: space-between; gap: 0.8rem; }
+  .formule li b { font-family: var(--titre); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .formule .choisir { margin-top: 1rem; font-family: var(--titre); font-size: 0.9rem; color: var(--vert); font-weight: 600; }
+  .formule[aria-pressed="true"] .choisir { color: var(--encre); }
+  .commun { font-size: 0.92rem; color: var(--encre-2); margin-top: 0.8rem; }
+  .explication { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: 3.5rem; margin-top: 3rem; align-items: start; }
+  .explication h3 { margin-bottom: 1.2rem; }
+  .lecture p { margin-bottom: 0.9rem; }
+  @media (max-width: 860px) {
+    .formules { grid-template-columns: minmax(0,1fr); }
+    .formule + .formule { border-left: 0; border-top: 1px solid var(--filet); }
+    .formule[aria-pressed="true"] { border-top: 5px solid var(--vert); }
+    .explication { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  /* Problème */
+  .probleme { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 4rem; align-items: start; }
+  .echeance { font-family: var(--titre); }
+  .echeance .date { font-size: clamp(3rem, 7vw, 5rem); font-weight: 750; line-height: 0.95; letter-spacing: -0.03em; color: #8FD3C1; }
+  .echeance p { margin-top: 0.8rem; color: #AFC0C7; font-size: 1rem; max-width: 20rem; }
+  @media (max-width: 860px) { .probleme { grid-template-columns: minmax(0,1fr); gap: 2rem; } }
+
+  /* Parcours */
+  .etapes { list-style: none; counter-reset: etape; margin: 0; padding: 0; }
+  .etape { counter-increment: etape; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 16rem); gap: 0 2.5rem; padding: 2.2rem 0; border-top: 1px solid var(--filet); }
+  .etape::before { content: counter(etape); font-family: var(--titre); font-size: 2.8rem; font-weight: 750; color: var(--vert); line-height: 1; }
+  .etape h3 { margin-bottom: 0.7rem; }
+  .etape .corps p { max-width: var(--colonne); }
+  .etape .fait { font-family: var(--titre); border-left: 3px solid var(--vert); padding-left: 1rem; align-self: start; }
+  .etape .fait b { display: block; font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .etape .fait span { color: var(--encre-2); font-size: 0.92rem; line-height: 1.35; display: block; margin-top: 0.3rem; }
+  details { margin-top: 0.4rem; max-width: var(--colonne); }
+  summary { cursor: pointer; font-family: var(--titre); font-weight: 600; color: var(--vert); list-style: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 1.5px solid currentColor; font-size: 1rem; line-height: 1; }
+  details[open] summary::before { content: "−"; }
+  details > div { margin-top: 0.9rem; padding: 1rem 1.2rem; background: var(--blanc); border-left: 3px solid var(--filet); }
+  details > div p:last-child { margin-bottom: 0; }
+  pre { font-family: var(--code); font-size: 0.82rem; line-height: 1.55; background: var(--encre); color: #E6EEF0; padding: 1rem 1.2rem; overflow-x: auto; margin: 0.8rem 0 1rem; }
+  pre .cle { color: #8FD3C1; }
+  code { font-family: var(--code); font-size: 0.88em; }
+  @media (max-width: 860px) {
+    .etape { grid-template-columns: 3rem minmax(0, 1fr); }
+    .etape .fait { grid-column: 2; margin-top: 1.2rem; }
+    .etape::before { font-size: 2rem; }
+  }
+
+  /* Bulletin */
+  .bulletin { background: var(--blanc); border: 1px solid var(--filet); }
+  .bulletin .ligne { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 9.5rem; gap: 2rem; padding: 1.4rem 1.6rem; align-items: start; }
+  .bulletin .ligne + .ligne { border-top: 1px solid var(--filet); }
+  .bulletin .question { font-family: var(--titre); font-weight: 600; font-size: 1.08rem; line-height: 1.3; }
+  .bulletin .constat p { margin: 0; font-size: 0.98rem; }
+  .bulletin .constat .chiffre { font-weight: 650; }
+  .verdict { font-family: var(--titre); font-weight: 650; font-size: 0.92rem; padding: 0.35rem 0.7rem; justify-self: start; border: 1.5px solid var(--vert); color: var(--vert); }
+  .verdict.info { border-color: var(--ambre); color: var(--ambre); }
+  .verdict::before { content: "✓ "; }
+  .verdict.info::before { content: "i "; font-style: italic; }
+  .asavoir { margin-top: 2rem; max-width: var(--colonne); padding: 1.2rem 1.4rem; background: var(--vert-pale); }
+  .asavoir p:last-child { margin: 0; }
+  .asavoir strong { font-family: var(--titre); }
+  @media (max-width: 860px) { .bulletin .ligne { grid-template-columns: 1fr; gap: 0.6rem; } }
+
+  /* Entreprise */
+  .entreprise { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4rem; align-items: start; }
+  .marche { list-style: none; padding: 0; margin: 0; counter-reset: m; }
+  .marche li { counter-increment: m; position: relative; padding: 0 0 1.6rem 3rem; }
+  .marche li::before { content: counter(m); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; display: grid; place-items: center;
+    background: #8FD3C1; color: var(--encre); font-family: var(--titre); font-weight: 750; }
+  .marche h3 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+  .marche p { margin: 0; }
+  .marche pre { background: #0B1A24; }
+  @media (max-width: 860px) { .entreprise { grid-template-columns: minmax(0,1fr); gap: 2rem; } }
+
+  /* Limites */
+  .limites { columns: 2; column-gap: 3rem; padding: 0; margin: 0; list-style: none; }
+  .limites li { break-inside: avoid; padding: 0.9rem 0 0.9rem 1.4rem; border-top: 1px solid var(--filet); position: relative; }
+  .limites li::before { content: ""; position: absolute; left: 0; top: 1.45rem; width: 0.5rem; height: 0.5rem; background: var(--ambre); }
+  .limites b { font-family: var(--titre); font-weight: 600; }
+  @media (max-width: 760px) { .limites { columns: 1; } }
+
+  /* À propos */
+  .apropos { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 4rem; align-items: start; }
+  .apport { margin: 0; }
+  .apport div { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; padding: 1rem 0; border-top: 1px solid var(--filet); }
+  .apport dt { font-family: var(--titre); font-weight: 650; }
+  .apport dd { margin: 0; }
+  .liens { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
+  @media (max-width: 860px) { .apropos { grid-template-columns: minmax(0,1fr); gap: 2rem; } .apport div { grid-template-columns: 1fr; gap: 0.2rem; } }
+
+  footer { padding: 2.5rem 0 3rem; border-top: 1px solid var(--filet); font-size: 0.9rem; color: var(--encre-2); }
+  footer p { max-width: 52rem; }
+
+  .erreur { background: var(--ambre-pale); border-left: 4px solid var(--ambre); padding: 1rem 1.2rem; font-family: var(--titre); }
+  @media (max-width: 560px) {
+    .fiche { padding: 1.3rem 1.1rem 1.2rem; }
+    .calcul { column-gap: 0.6rem; grid-template-columns: 1.1rem auto minmax(0, 1fr); }
+    .calcul .val { font-size: 1.3rem; }
+    .calcul .val.total { font-size: 2.3rem; }
+    .calcul .lib { font-size: 0.92rem; }
+    .calcul .lib small { font-size: 0.78rem; }
+    .reperes dt { font-size: 1.35rem; }
+    section.bloc { padding: 3.2rem 0; }
+  }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="conteneur">
-    <h1>Tarif santé auditable</h1>
-    <p>Construire le tarif d'une complémentaire santé à partir des données publiques de l'Assurance Maladie,
-       puis vérifier qu'il est équitable et explicable, comme l'exigera l'AI Act pour la tarification en assurance santé.</p>
-    <p class="auteur">Projet personnel de <strong>Marie Ange Kouame</strong> — data, actuariat et architecture logicielle</p>
-    <p class="liens" style="margin-top:14px"><a id="lien-code" href="#">Code source sur GitHub</a><a href="#methode">Méthode</a><a href="#audit">Audit</a></p>
+<header class="entete">
+  <div class="enveloppe">
+    <a class="marque" href="#haut"><span aria-hidden="true"></span>Tarif santé auditable</a>
+    <nav aria-label="Sections">
+      <a href="#simulateur">Simulateur</a>
+      <a href="#parcours">Méthode</a>
+      <a href="#audit">Audit</a>
+      <a href="#entreprise">Pour votre entreprise</a>
+      <a href="#apropos">À propos</a>
+    </nav>
   </div>
 </header>
 
-<main class="conteneur">
+<main id="haut">
 
-  <section>
-    <h2>Simulateur de tarif</h2>
-    <p class="chapeau">Choisissez un profil : le prix s'affiche avec son explication, multiplicateur par multiplicateur.</p>
-    <div class="carte simulateur">
+  <!-- ===================== Ouverture ===================== -->
+  <section class="ouverture">
+    <div class="enveloppe haut">
       <div>
-        <label for="age">Tranche d'âge</label>
-        <select id="age"></select>
-        <label for="region">Région de résidence</label>
-        <select id="region"></select>
-        <label for="formule">Formule</label>
-        <select id="formule"></select>
-        <p class="limites">Le sexe n'est pas une variable du tarif : il est interdit en tarification
-          (arrêt Test-Achats, 2012). Il sert uniquement à l'audit d'équité.</p>
+        <h1>Pourquoi Claire paie <span class="chiffre" data-claire-prix>79,90 €</span> par mois pour sa mutuelle</h1>
+        <p class="chapo">Claire a 52 ans, vit en Bretagne et a choisi une formule intermédiaire. Son prix tient en quatre multiplications. Ce projet montre d'où vient chacune, à partir des remboursements réels de l'Assurance Maladie, puis vérifie que le tarif est équitable, comme l'exigera la réglementation européenne sur l'IA.</p>
+        <div class="boutons">
+          <a class="bouton plein" href="#simulateur">Calculer un autre profil</a>
+          <a class="bouton" href="#entreprise">Auditer votre tarif</a>
+        </div>
+        <p class="signature">Un projet de <a href="#apropos">Marie Ange Kouame</a>, entre actuariat, data et optimisation. <a data-lien-code href="https://github.com/maak225/tarif-sante-auditable">Voir le code</a></p>
       </div>
-      <div>
-        <label>Cotisation mensuelle TTC</label>
-        <p class="prix" id="prix">—</p>
-        <p class="annuel" id="annuel"></p>
-        <table id="decomposition"></table>
-        <p class="note">Avec un modèle multiplicatif (GLM), cette explication est exacte : le prix est littéralement
-          ce produit. C'est ce qui permet d'expliquer chaque cotisation à un assuré ou à un contrôleur.</p>
+      <div class="fiche" aria-label="Calcul du prix de Claire">
+        <p class="qui"><strong>Claire</strong>, 52 ans, Bretagne, formule Confort</p>
+        <div class="calcul" id="calcul-claire"></div>
       </div>
     </div>
-    <p id="erreur"></p>
-  </section>
-
-  <section>
-    <h2>Ce que montre le projet</h2>
-    <p class="chapeau">Une chaîne complète, de la donnée brute au tarif contrôlé.</p>
-    <div class="grille">
-      <div class="carte"><h3>Data engineering</h3>
-        <p>Pipeline sur environ 900 millions de lignes Open DAMIR (24 fichiers mensuels) : contrôles de qualité,
-           neutralisation des doublons, vision survenance, journal de bouclage, référentiel de 1 570 prestations.</p></div>
-      <div class="carte"><h3>Tarification actuarielle</h3>
-        <p>Portefeuille de 100 000 assurés calibré sur les données réelles, prime pure, GLM Tweedie avec interaction
-           âge × formule validé contre un gradient boosting, projection, chargements et taxe.</p></div>
-      <div class="carte"><h3>Audit d'équité (AI Act)</h3>
-        <p>Décomposition de l'écart de prix femmes/hommes, détection de variables proxy, mesure de la solidarité
-           entre les sexes, explicabilité exacte de chaque prix. L'audit accepte n'importe quelle grille tarifaire.</p></div>
-      <div class="carte"><h3>Optimisation et architecture</h3>
-        <p>Ajustement du tarif sous contraintes commerciales par programmation linéaire, puis service de
-           tarification exposé par une API REST Spring Boot, conteneurisée avec Docker.</p></div>
+    <div class="enveloppe">
+      <div class="reperes">
+        <dl>
+          <div><dt>900 millions</dt><dd>de lignes de remboursement analysées (Open DAMIR)</dd></div>
+          <div><dt>100 000</dt><dd>assurés simulés, calibrés sur les dépenses réelles</dd></div>
+          <div><dt>41</dt><dd>nombres suffisent à calculer les 312 prix du tarif</dd></div>
+          <div><dt>4</dt><dd>contrôles d'équité et d'explicabilité, résultats publiés</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
-  <section id="audit">
-    <h2>Audit du tarif</h2>
-    <p class="chapeau">Les chiffres clés produits par le script d'audit sur le tarif final.</p>
-    <div class="carte"><ul class="audit" id="audit-liste"></ul></div>
+  <!-- ===================== Simulateur ===================== -->
+  <section class="bloc" id="simulateur">
+    <div class="enveloppe">
+      <h2>Combien coûterait cette mutuelle pour vous ?</h2>
+      <p class="intro">Choisissez un âge et une région : les trois formules s'affichent côte à côte, comme sur le site d'un assureur. Cliquez sur une formule pour voir le calcul de son prix.</p>
+
+      <div id="erreur-chargement" class="erreur" hidden>
+        Le fichier des coefficients (tarif.json) n'a pas pu être chargé. Si vous avez ouvert la page directement depuis votre ordinateur, lancez <code>python3 -m http.server</code> dans le dossier <code>docs</code>, puis ouvrez <code>http://localhost:8000</code>.
+      </div>
+
+      <div class="reglages">
+        <label>Âge <select id="choix-age"></select></label>
+        <label>Région <select id="choix-region"></select></label>
+      </div>
+
+      <div class="formules" id="formules" role="group" aria-label="Formules"></div>
+      <p class="commun">Dans les trois formules : le panier 100 % Santé (lunettes, prothèses dentaires et aides auditives sans reste à charge) et le ticket modérateur sont remboursés intégralement. Prix TTC par mois et par personne, tarif 2027.</p>
+
+      <div class="explication">
+        <div>
+          <h3>Le calcul de ce prix</h3>
+          <div class="calcul" id="calcul-simulateur" aria-live="polite"></div>
+        </div>
+        <div class="lecture" id="lecture"></div>
+      </div>
+    </div>
   </section>
 
-  <section id="methode">
-    <h2>Méthode en 10 étapes</h2>
-    <div class="carte">
+  <!-- ===================== Le problème ===================== -->
+  <section class="bloc fonce" id="enjeu">
+    <div class="enveloppe probleme">
+      <div class="echeance">
+        <div class="date">Décembre 2027</div>
+        <p>Les systèmes d'IA classés à haut risque par l'AI Act devront être conformes.</p>
+      </div>
+      <div class="prose">
+        <h2>Un tarif d'assurance santé devra bientôt se justifier</h2>
+        <p>Le règlement européen sur l'intelligence artificielle classe parmi les systèmes « à haut risque » ceux qui servent à évaluer les risques et à fixer les prix en assurance santé et en assurance vie. L'assureur devra pouvoir montrer que son tarif ne discrimine pas, l'expliquer et documenter la manière dont il a été construit.</p>
+        <p>Or beaucoup de tarifs se sont construits par couches successives, dans des tableurs et des programmes que plus personne ne maîtrise entièrement. Les auditer après coup coûte cher.</p>
+        <p>Ce projet prend le problème dans l'autre sens : construire un tarif <em>auditable dès sa conception</em>, où chaque prix se décompose et chaque choix est écrit.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Parcours ===================== -->
+  <section class="bloc" id="parcours">
+    <div class="enveloppe">
+      <h2>Le prix de Claire, de la donnée brute à l'écran</h2>
+      <p class="intro">Sept étapes, de la feuille de soins à l'API. Chacune s'explique en quelques lignes ; si vous voulez savoir pourquoi j'ai fait ce choix plutôt qu'un autre, ouvrez « Pourquoi ce choix ? ».</p>
+
       <ol class="etapes">
-        <li>Comprendre la complémentaire santé et la prime pure</li>
-        <li>Explorer Open DAMIR et ses limites</li>
-        <li>Pipeline de données (DuckDB, Parquet), population INSEE</li>
-        <li>Portefeuille de 100 000 assurés fictifs calibré</li>
-        <li>Prime pure et effet de composition</li>
-        <li>GLM Tweedie, comparaison avec un gradient boosting</li>
-        <li>Tarif commercial : équilibre, projection, chargements, TSA</li>
-        <li>Audit d'équité et d'explicabilité</li>
-        <li>Ajustement sous contraintes (programmation linéaire)</li>
-        <li>Publication : API Spring Boot et cette page</li>
+        <li class="etape">
+          <div class="corps">
+            <h3>Partir des soins réellement remboursés</h3>
+            <p>Chaque mois, l'Assurance Maladie publie, de façon anonyme et agrégée, l'ensemble des remboursements de soins en France : consultations, pharmacie, optique, dentaire, hôpital… J'ai traité 24 mois de ces fichiers et classé 1 570 codes de prestation en grands postes de soins.</p>
+            <details>
+              <summary>Pourquoi ce choix ?</summary>
+              <div>
+                <p>Les jeux de données d'exemple, comme ceux de Kaggle, sont connus de tous et ne reflètent pas le marché français. Partir des dépenses réelles oblige à résoudre les vrais problèmes d'un actuaire : un volume important, des codes à interpréter et des contrôles de cohérence à chaque étape.</p>
+                <p>Le tout tourne sur un ordinateur portable, grâce à DuckDB et au format Parquet, sans serveur ni service payant.</p>
+              </div>
+            </details>
+          </div>
+          <p class="fait"><b>≈ 900 M</b><span>de lignes, 24 fichiers mensuels</span></p>
+        </li>
+
+        <li class="etape">
+          <div class="corps">
+            <h3>Créer 100 000 assurés, dont Claire</h3>
+            <p>Les données publiques donnent des totaux par âge, sexe et région, mais ne disent pas qui a dépensé quoi. J'ai donc créé un portefeuille de 100 000 assurés fictifs dont les dépenses reproduisent les dépenses réelles. Chacun choisit une formule, et ses garanties déterminent ce que la mutuelle lui rembourse.</p>
+            <details>
+              <summary>Pourquoi ce choix ?</summary>
+              <div>
+                <p>Les données individuelles des assureurs sont confidentielles. Simuler un portefeuille calibré est la seule façon d'entraîner un modèle de tarification sur des chiffres réalistes. Les écarts avec les dépenses réelles restent inférieurs à 1 % par poste de soins.</p>
+                <p>J'ai aussi reproduit un phénomène bien connu des assureurs : les personnes qui se savent plus exposées choisissent plus souvent une formule haut de gamme (on parle d'anti-sélection).</p>
+              </div>
+            </details>
+          </div>
+          <p class="fait"><b>&lt; 1 %</b><span>d'écart avec les dépenses réelles, par poste de soins</span></p>
+        </li>
+
+        <li class="etape">
+          <div class="corps">
+            <h3>Estimer ce que Claire coûtera à sa mutuelle</h3>
+            <p>Un modèle statistique estime le montant moyen que la mutuelle remboursera à chaque profil : c'est la <em>prime pure</em>. Il tient compte de l'âge, de la région et de la formule choisie.</p>
+            <details>
+              <summary>Pourquoi ce choix ?</summary>
+              <div>
+                <p>J'ai utilisé un GLM (modèle linéaire généralisé), l'outil de référence des actuaires : chaque facteur devient un coefficient lisible. Les modèles d'apprentissage automatique sont parfois un peu plus précis, mais leurs prix sont difficiles à justifier ligne par ligne.</p>
+                <p>Je ne me suis pas contentée de ce choix : j'ai confronté le GLM à un modèle d'apprentissage automatique (gradient boosting). Celui-ci a révélé que l'effet de l'âge dépend de la formule : entre 40 et 80 ans, le coût est multiplié par 0,92 en Essentiel mais par 1,74 en Premium. J'ai intégré cet effet au GLM. Résultat : 38,74 % d'erreur expliquée contre 38,90 % pour le modèle d'apprentissage automatique, avec une grille qui reste lisible.</p>
+              </div>
+            </details>
+          </div>
+          <p class="fait"><b>490 €</b><span>de remboursements attendus par an et par assuré (soins 2024)</span></p>
+        </li>
+
+        <li class="etape">
+          <div class="corps">
+            <h3>Passer du coût au prix</h3>
+            <p>Le coût de 2024 est projeté jusqu'en 2027, l'année où le tarif s'appliquerait. On ajoute ensuite les frais de gestion, la marge, puis la taxe que paient tous les contrats santé.</p>
+            <details>
+              <summary>Pourquoi ce choix ?</summary>
+              <div>
+                <p>Un prix qui couvrirait seulement les soins ferait perdre de l'argent à la mutuelle. Chaque ajout est une hypothèse explicite, publiée et modifiable :</p>
+                <ul id="liste-hypotheses"></ul>
+              </div>
+            </details>
+          </div>
+          <p class="fait"><b data-moyenne>70,49 €</b><span>de cotisation moyenne par mois, toutes formules confondues</span></p>
+        </li>
+
+        <li class="etape">
+          <div class="corps">
+            <h3>Respecter les règles commerciales</h3>
+            <p>Le tarif issu du modèle était statistiquement juste, mais parfois difficile à vendre : en formule Essentiel, une personne de 80 ans payait moins qu'une personne de 40 ans. J'ai ajusté la grille pour qu'elle respecte quatre règles à la fois, en bougeant le moins possible les prix.</p>
+            <details>
+              <summary>Pourquoi ce choix ?</summary>
+              <div>
+                <p>Ajuster à la main, c'est corriger un prix et en dérégler trois autres. J'ai donc posé le problème comme un programme d'optimisation linéaire : trouver le plus petit ajustement qui respecte toutes les règles, sans changer le montant total encaissé.</p>
+                <p>Les règles : un prix qui augmente avec l'âge à partir de 20 ans ; au moins 10 % d'écart entre deux formules ; un prix à 80 ans limité à trois fois celui des 20-29 ans ; le même encaissement total. Seulement 0,17 % des cotisations ont été déplacées. Par exemple, la formule Essentiel à 80 ans et plus passe de 29,90 € à 34,70 € par mois.</p>
+              </div>
+            </details>
+          </div>
+          <p class="fait"><b>0,17 %</b><span>des cotisations déplacées pour respecter les quatre règles</span></p>
+        </li>
+
+        <li class="etape">
+          <div class="corps">
+            <h3>Vérifier que le tarif est équitable</h3>
+            <p>Le tarif final passe un audit en quatre questions, présenté juste en dessous sous forme de <a href="#audit">bulletin de contrôle</a>. L'audit est un programme séparé : il peut vérifier n'importe quelle grille au même format.</p>
+            <details>
+              <summary>Pourquoi ce choix ?</summary>
+              <div>
+                <p>Séparer l'audit du calcul du tarif, c'est la logique d'un contrôle indépendant : celui qui contrôle ne dépend pas de celui qui calcule. C'est aussi ce qui permet de réutiliser l'audit sur un autre tarif, par exemple le vôtre.</p>
+              </div>
+            </details>
+          </div>
+          <p class="fait"><b>5 parties</b><span>dans le rapport d'audit, générées automatiquement</span></p>
+        </li>
+
+        <li class="etape">
+          <div class="corps">
+            <h3>Mettre le prix à disposition, grâce à une API</h3>
+            <p>Une API, c'est un guichet entre deux logiciels. Le site de la mutuelle pose une question (« combien pour une personne de 50-59 ans, en Bretagne, en formule Confort ? ») et reçoit une réponse standardisée : le prix et son explication. Voici la question et la réponse réelles pour Claire :</p>
+            <pre id="exemple-api" aria-label="Exemple de requête et de réponse de l'API"></pre>
+            <details>
+              <summary>Pourquoi ne pas avoir fait plus simple ?</summary>
+              <div>
+                <p>Le plus simple aurait été un tableau Excel ou une petite application de démonstration. Mais chez un assureur, le tarif ne vit pas dans un tableau : il est interrogé en continu par le site de souscription, l'outil des conseillers et les comparateurs en ligne. Une API est la forme sous laquelle un tarif s'intègre au système d'information.</p>
+                <p>Je l'ai écrite en Java avec Spring Boot, très utilisés dans les systèmes d'information des banques et des assurances. Elle est testée automatiquement et empaquetée avec Docker pour fonctionner sur n'importe quel serveur. Enfin, elle lit le même fichier de coefficients que cette page : il n'existe qu'une seule version du tarif, et le prix affiché ici est exactement celui que renverrait l'API.</p>
+              </div>
+            </details>
+          </div>
+          <p class="fait"><b>1 fichier</b><span>de coefficients partagé par l'API et cette page</span></p>
+        </li>
       </ol>
-      <p class="limites" style="margin-top:16px"><strong>Limites assumées.</strong> Données publiques agrégées
-        (et non contrats individuels), portefeuille simulé, garanties hypothétiques, hospitalisation
-        partiellement observée, une seule année de soins (2024). Le tarif illustre une méthode ; il n'est pas
-        destiné à être commercialisé.</p>
-      <p class="limites" id="hypotheses"></p>
     </div>
   </section>
 
+  <!-- ===================== Bulletin d'audit ===================== -->
+  <section class="bloc" id="audit">
+    <div class="enveloppe">
+      <h2>Le bulletin de contrôle du tarif</h2>
+      <p class="intro">Quatre questions qu'un régulateur, un comité des risques ou un client pourrait poser, et la réponse chiffrée pour ce tarif.</p>
+
+      <div class="bulletin">
+        <div class="ligne">
+          <div class="question">Les femmes paient-elles plus que les hommes ?</div>
+          <div class="constat"><p>En moyenne, oui : <span class="chiffre">+6,3 %</span> (72,57 € contre 68,28 € par mois). Mais à âge égal, l'écart tombe à <span class="chiffre">0 %</span> : les femmes sont simplement plus nombreuses aux âges élevés.</p></div>
+          <div class="verdict">Écart expliqué</div>
+        </div>
+        <div class="ligne">
+          <div class="question">Le tarif peut-il deviner le sexe par un autre chemin ?</div>
+          <div class="constat"><p>On a demandé à un modèle de deviner le sexe d'un assuré à partir des seules variables du tarif. Son score (AUC) est de <span class="chiffre">0,534</span>, à peine mieux que le hasard (0,5).</p></div>
+          <div class="verdict">Aucun substitut</div>
+        </div>
+        <div class="ligne">
+          <div class="question">Qui finance qui ?</div>
+          <div class="constat"><p>Les hommes consomment <span class="chiffre">92,7 %</span> de ce qu'ils paient, les femmes <span class="chiffre">106,4 %</span>. Cette solidarité est voulue par la loi ; elle est ici mesurée et assumée.</p></div>
+          <div class="verdict info">Mesurée</div>
+        </div>
+        <div class="ligne">
+          <div class="question">Chaque prix peut-il être expliqué ?</div>
+          <div class="constat"><p>Oui, exactement : tout prix est le produit de quatre nombres (référence, formule, âge, région), au centime près. Aucune « boîte noire ».</p></div>
+          <div class="verdict">Explicable</div>
+        </div>
+      </div>
+
+      <div class="asavoir">
+        <p><strong>À savoir.</strong> Depuis l'arrêt Test-Achats de la Cour de justice de l'Union européenne (2011, appliqué depuis fin 2012), un assureur ne peut plus faire payer différemment les femmes et les hommes. Le vrai risque aujourd'hui, c'est la discrimination <em>indirecte</em> : une variable autorisée qui, sans le dire, sert de substitut au sexe. C'est ce que mesure la deuxième question.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Pour votre entreprise ===================== -->
+  <section class="bloc fonce" id="entreprise">
+    <div class="enveloppe entreprise">
+      <div class="prose">
+        <h2>Auditer votre propre tarif</h2>
+        <p>L'audit ne dépend pas de ce tarif. Une équipe tarifaire peut l'appliquer à sa propre grille pour préparer sa documentation de conformité, ou simplement pour vérifier qu'une révision tarifaire n'a pas créé d'écart injustifié entre groupes d'assurés.</p>
+        <p class="discret">Il faut disposer de votre grille et de la composition de votre portefeuille (âge, région, formule, sexe), qui reste sur vos serveurs : rien n'est envoyé nulle part.</p>
+        <p>Vous voulez en parler ? <a href="#apropos">Contactez-moi.</a></p>
+      </div>
+      <ol class="marche">
+        <li>
+          <h3>Exportez votre grille</h3>
+          <p>Un fichier CSV avec une ligne par profil : tranche d'âge, région, formule, nombre d'assurés et prix.</p>
+        </li>
+        <li>
+          <h3>Lancez l'audit</h3>
+          <pre>python src/audit/12_audit_tarif.py votre_grille.csv</pre>
+        </li>
+        <li>
+          <h3>Lisez le rapport</h3>
+          <p>Un rapport en cinq parties : écarts de prix entre groupes, décomposition de ces écarts, recherche de variables de substitution, solidarité entre groupes et explicabilité.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== Limites ===================== -->
+  <section class="bloc" id="limites">
+    <div class="enveloppe">
+      <h2>Ce que ce projet ne prouve pas</h2>
+      <p class="intro">Un tarif se juge aussi à la manière dont on présente ses limites. Celui-ci illustre une méthode ; il n'est pas destiné à être commercialisé.</p>
+      <ul class="limites">
+        <li><b>Portefeuille simulé.</b> Les assurés sont fictifs ; seules leurs dépenses moyennes sont calées sur la réalité.</li>
+        <li><b>Données agrégées.</b> Open DAMIR ne contient pas de données individuelles ni de contrats de mutuelle.</li>
+        <li><b>Garanties hypothétiques.</b> Les trois formules sont construites pour l'exercice et ne copient aucune offre existante.</li>
+        <li><b>Hospitalisation partiellement observée.</b> Une partie des dépenses hospitalières n'apparaît pas dans ces fichiers ; ce poste reste à fiabiliser.</li>
+        <li><b>Une seule année de soins.</b> Le tarif repose sur 2024 ; plusieurs années permettraient de mieux mesurer les tendances.</li>
+        <li><b>Hypothèses de marché simplifiées.</b> Frais, marge et hausse annuelle des dépenses sont des valeurs plausibles, à remplacer par celles d'un assureur réel.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== À propos ===================== -->
+  <section class="bloc" id="apropos">
+    <div class="enveloppe apropos">
+      <div class="prose">
+        <h2>Qui a construit ce tarif</h2>
+        <p><strong>Marie Ange Kouame</strong>. Formée à l'actuariat (licence de mathématiques appliquées option actuariat, master 1 Actuariat-Finance), passée par la direction technique et actuarielle de Leadway Assurance, aujourd'hui en master 2 Ingénierie décisionnelle et optimisation à l'UCO d'Angers et data analyst en alternance chez Arkea Financements & Services.</p>
+        <p>Je recherche une <strong>alternance en actuariat à partir de septembre 2027</strong>.</p>
+        <div class="liens">
+          <a class="bouton plein" data-lien-code href="https://github.com/maak225/tarif-sante-auditable">Le code sur GitHub</a>
+          <a class="bouton" id="lien-linkedin" href="#" hidden>LinkedIn</a>
+          <a class="bouton" id="lien-email" href="#" hidden>M'écrire</a>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:0.8rem">Ce qu'un profil hybride apporte à l'actuariat</h3>
+        <dl class="apport">
+          <div><dt>Ingénierie des données</dt><dd>Traiter 900 millions de lignes de données publiques sur un portable, avec des contrôles de cohérence à chaque étape.</dd></div>
+          <div><dt>Statistique et apprentissage</dt><dd>Utiliser l'apprentissage automatique pour challenger un modèle actuariel, et garder le modèle que l'on peut expliquer.</dd></div>
+          <div><dt>Optimisation</dt><dd>Transformer des règles commerciales en contraintes, et obtenir l'ajustement minimal plutôt qu'une retouche à la main.</dd></div>
+          <div><dt>Architecture logicielle</dt><dd>Livrer le tarif sous la forme d'un service testé, intégrable dans un système d'information.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>Données : Assurance Maladie (Open DAMIR), INSEE, DREES. <span id="version"></span></footer>
+<footer>
+  <div class="enveloppe">
+    <p>Sources : Assurance Maladie (Open DAMIR), INSEE (estimations de population), DREES (situation financière des organismes complémentaires), règlement (UE) 2024/1689 sur l'intelligence artificielle. Tarif version <span id="version">—</span>. Projet personnel, sans lien avec un assureur.</p>
+  </div>
+</footer>
 
 <script>
-  // Le tarif est lu dans tarif.json, exporté depuis Python (script 14) — le même fichier que l'API Java.
-  const euro = v => v.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-  const coef = v => "× " + v.toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+// ---------- À compléter : vos liens de contact (laisser "" pour masquer le bouton) ----------
+const CONTACT = {
+  linkedin: "",   // ex. "https://www.linkedin.com/in/votre-profil/"
+  email: ""       // ex. "prenom.nom@exemple.com"
+};
+const DEPOT = "https://github.com/maak225/tarif-sante-auditable";
+const CLAIRE = { age: 50, region: 53, formule: "Confort" };
 
-  // Lien vers le code : déduit de l'adresse GitHub Pages (utilisateur.github.io/depot)
-  const hote = location.hostname.split(".")[0];
-  const depot = location.pathname.split("/").filter(Boolean)[0];
-  if (location.hostname.endsWith("github.io") && depot) {
-    document.getElementById("lien-code").href = `https://github.com/${hote}/${depot}`;
+const GARANTIES = {
+  Essentiel: [["Dépassements d'honoraires", "non remboursés"], ["Lunettes (hors 100 % Santé)", "100 € / an"], ["Aides auditives", "300 € / an"], ["Prothèses dentaires", "50 %, max 600 €"]],
+  Confort:   [["Dépassements d'honoraires", "50 %"], ["Lunettes (hors 100 % Santé)", "250 € / an"], ["Aides auditives", "700 € / an"], ["Prothèses dentaires", "75 %, max 1 000 €"]],
+  Premium:   [["Dépassements d'honoraires", "100 %"], ["Lunettes (hors 100 % Santé)", "450 € / an"], ["Aides auditives", "1 200 € / an"], ["Prothèses dentaires", "100 %, max 1 500 €"]]
+};
+
+const euros = n => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const coef = n => n.toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const pct0 = n => Math.round(n * 100) + " %";
+const pct = n => (n * 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " %";
+const r4 = n => Math.round(n * 10000) / 10000;
+const echapper = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let T = null;
+const etat = { age: CLAIRE.age, region: CLAIRE.region, formule: CLAIRE.formule };
+
+function dans(r) {
+  const special = { "Hauts-de-France": "Dans les Hauts-de-France", "Pays de la Loire": "Dans les Pays de la Loire", "Grand Est": "Dans le Grand Est", "Centre-Val de Loire": "En Centre-Val de Loire", "Outre-mer": "Outre-mer" };
+  return special[r] || ("En " + r);
+}
+function libelle(liste, code) { return liste.find(x => x.code === code).libelle; }
+
+function devis(age, region, formule) {
+  const cf = T.coef_formule[formule], ca = T.coef_age[formule][String(age)], cr = T.coef_region[String(region)];
+  const exact = T.base * cf * ca * cr;
+  const mensuel = Math.round(Math.round(exact / T.arrondi) * T.arrondi * 100) / 100;
+  return { cf, ca, cr, exact, mensuel, annuel: Math.round(mensuel * 12 * 100) / 100 };
+}
+
+function dessinerCalcul(el, age, region, formule, eclat) {
+  const d = devis(age, region, formule);
+  const ref = T.reference;
+  const lignes = [
+    ["", euros(T.base), "Prix de référence", `${libelle(T.tranches_age, ref.tranche_age)}, ${libelle(T.regions, ref.region)}, ${ref.formule}`],
+    ["×", coef(d.cf), `Formule ${formule}`, formule === "Essentiel" ? "la formule de référence" : "des garanties plus larges"],
+    ["×", coef(d.ca), `Âge : ${libelle(T.tranches_age, age)}`, `effet de l'âge dans la formule ${formule}`],
+    ["×", coef(d.cr), libelle(T.regions, region), region === ref.region ? "la région de référence" : "dépenses de santé de la région"]
+  ];
+  el.innerHTML = lignes.map(([op, v, l, s]) =>
+    `<span class="op" aria-hidden="true">${op}</span><span class="val">${v}</span><span class="lib">${echapper(l)}<small>${echapper(s)}</small></span>`
+  ).join("") +
+  `<span class="barre" aria-hidden="true"></span>
+   <span class="op total" aria-hidden="true">=</span><span class="val total">${euros(d.mensuel)}</span><span class="lib total">par mois, TTC<small>arrondi aux 10 centimes, soit ${euros(d.annuel)} par an</small></span>`;
+  if (eclat) {
+    const t = el.querySelector(".val.total");
+    t.classList.remove("eclat"); void t.offsetWidth; t.classList.add("eclat");
   }
+}
 
-  fetch("tarif.json")
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(t => {
-      const remplir = (id, options) => {
-        const s = document.getElementById(id);
-        options.forEach(([valeur, texte]) => s.add(new Option(texte, valeur)));
-      };
-      remplir("age", t.tranches_age.map(a => [a.code, a.libelle]));
-      remplir("region", t.regions.map(r => [r.code, r.libelle]));
-      remplir("formule", t.formules.map(f => [f, f]));
-      document.getElementById("age").value = "50";
-      document.getElementById("region").value = "53";
-      document.getElementById("formule").value = "Confort";
+function dessinerFormules() {
+  const zone = document.getElementById("formules");
+  zone.innerHTML = T.formules.map(f => {
+    const d = devis(etat.age, etat.region, f);
+    const g = GARANTIES[f] || [];
+    const choisi = f === etat.formule;
+    return `<button class="formule" type="button" data-formule="${f}" aria-pressed="${choisi}">
+      <span class="nom">${f}</span>
+      <span class="prix">${euros(d.mensuel)}<small> / mois</small></span>
+      <span class="an">soit ${euros(d.annuel)} par an</span>
+      <ul>${g.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join("")}</ul>
+      <span class="choisir">${choisi ? "Calcul affiché ci-dessous" : "Voir le calcul"}</span>
+    </button>`;
+  }).join("");
+  zone.querySelectorAll(".formule").forEach(b => b.addEventListener("click", () => {
+    etat.formule = b.dataset.formule; miseAJour(true);
+    document.getElementById("calcul-simulateur").closest(".explication").scrollIntoView({ block: "nearest" });
+  }));
+}
 
-      const calculer = () => {
-        const age = document.getElementById("age").value;
-        const region = document.getElementById("region").value;
-        const formule = document.getElementById("formule").value;
-        const cF = t.coef_formule[formule], cA = t.coef_age[formule][age], cR = t.coef_region[region];
-        const exact = t.base * cF * cA * cR;
-        const mensuel = Math.round(exact / t.arrondi) * t.arrondi;
-        const libAge = t.tranches_age.find(a => String(a.code) === age).libelle;
-        const libReg = t.regions.find(r => String(r.code) === region).libelle;
+function dessinerLecture() {
+  const d = devis(etat.age, etat.region, etat.formule);
+  const ageLib = libelle(T.tranches_age, etat.age), regLib = libelle(T.regions, etat.region);
+  const phrases = [];
+  if (etat.age === T.reference.tranche_age) {
+    phrases.push(`<p><strong>L'âge.</strong> ${ageLib} est la tranche de référence : le coefficient vaut 1.</p>`);
+  } else {
+    const plus = d.ca > 1;
+    phrases.push(`<p><strong>L'âge.</strong> Dans la formule ${etat.formule}, un assuré de ${ageLib} paie ${plus ? "" : "seulement "}${coef(d.ca)} fois le prix d'un assuré de 40-49 ans, soit ${pct0(Math.abs(d.ca - 1))} ${plus ? "de plus" : "de moins"}. L'effet de l'âge est plus fort dans les formules haut de gamme, notamment parce qu'elles remboursent davantage des soins qui augmentent avec l'âge (dentaire, audition, dépassements).</p>`);
+  }
+  if (etat.region === T.reference.region) {
+    phrases.push(`<p><strong>La région.</strong> L'Île-de-France sert de référence : le coefficient vaut 1.</p>`);
+  } else {
+    phrases.push(`<p><strong>La région.</strong> ${dans(regLib)}, les remboursements attendus sont en moyenne ${pct0(Math.abs(1 - d.cr))} ${d.cr < 1 ? "plus bas" : "plus haut"} qu'en Île-de-France, où les prix des soins et les dépassements d'honoraires sont plus élevés. Le prix suit.</p>`);
+  }
+  phrases.push(`<p class="discret">Ce calcul est exactement celui de l'API (étape 7 de la méthode). N'importe quel prix de la grille se vérifie avec une calculatrice.</p>`);
+  document.getElementById("lecture").innerHTML = phrases.join("");
+}
 
-        document.getElementById("prix").innerHTML = euro(mensuel) + " <small>par mois</small>";
-        document.getElementById("annuel").textContent = "soit " + euro(mensuel * 12) + " par an";
-        document.getElementById("decomposition").innerHTML = `
-          <tr><td>Prix de référence (40-49 ans, Île-de-France, Essentiel)</td><td class="valeur">${euro(t.base)}</td></tr>
-          <tr><td>Formule ${formule}</td><td class="valeur">${coef(cF)}</td></tr>
-          <tr><td>Âge ${libAge} (dans la formule ${formule})</td><td class="valeur">${coef(cA)}</td></tr>
-          <tr><td>Région ${libReg}</td><td class="valeur">${coef(cR)}</td></tr>
-          <tr class="total"><td>Prix exact, puis arrondi aux 10 centimes</td><td class="valeur">${euro(exact)} → ${euro(mensuel)}</td></tr>`;
-      };
-      ["age", "region", "formule"].forEach(id => document.getElementById(id).addEventListener("change", calculer));
-      calculer();
+function miseAJour(eclat) {
+  dessinerFormules();
+  dessinerCalcul(document.getElementById("calcul-simulateur"), etat.age, etat.region, etat.formule, eclat);
+  dessinerLecture();
+}
 
-      document.getElementById("audit-liste").innerHTML =
-        t.audit.map(l => `<li>${l.replace(/`/g, "")}</li>`).join("") || "<li>Audit non disponible.</li>";
-      const h = t.hypotheses;
-      const pct = v => (typeof v === "number" ? (100 * v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " %" : v);
-      document.getElementById("hypotheses").innerHTML = `<strong>Hypothèses du tarif.</strong>
-        Coûts de soins ${h["Année des données"]}, tarif ${h["Année du tarif"]} ; dérive ${pct(h["Dérive annuelle"])} par an ;
-        frais ${pct(h["Frais"])} et marge ${pct(h["Marge"])} de la prime hors taxe ; TSA ${pct(h["TSA"])}.
-        Règles commerciales : ${h["Règles commerciales"]}.`;
-      document.getElementById("version").textContent = "Version du tarif : " + t.version + ".";
-    })
-    .catch(e => {
-      document.getElementById("erreur").textContent =
-        "Le fichier tarif.json n'a pas pu être chargé (" + e.message + "). " +
-        "En local, ouvrez la page via un petit serveur : python3 -m http.server --directory docs";
-    });
+function exempleApi() {
+  const { age, region, formule } = CLAIRE;
+  const d = devis(age, region, formule);
+  const ageLib = libelle(T.tranches_age, age), regLib = libelle(T.regions, region), ref = T.reference;
+  const etapes = [
+    [`Prix de référence (${libelle(T.tranches_age, ref.tranche_age)}, ${libelle(T.regions, ref.region)}, ${ref.formule})`, r4(T.base)],
+    [`× formule ${formule}`, r4(d.cf)],
+    [`× âge ${ageLib} (dans la formule ${formule})`, r4(d.ca)],
+    [`× région ${regLib}`, r4(d.cr)],
+    ["= prix exact avant arrondi", r4(d.exact)]
+  ];
+  const k = s => `<span class="cle">"${s}"</span>`;
+  const txt =
+`GET /api/tarif?age=${age}&amp;region=${region}&amp;formule=${formule}
+
+{
+  ${k("prixMensuelTtc")}: ${d.mensuel},
+  ${k("prixAnnuelTtc")}: ${d.annuel},
+  ${k("decomposition")}: [
+${etapes.map(([l, v]) => `    { ${k("libelle")}: "${echapper(l)}", ${k("valeur")}: ${v} }`).join(",\n")}
+  ],
+  ${k("versionTarif")}: "${echapper(T.version)}"
+}`;
+  document.getElementById("exemple-api").innerHTML = txt;
+}
+
+function hypotheses() {
+  const h = T.hypotheses || {};
+  const lignes = [];
+  if (h["Dérive annuelle"] != null) lignes.push(`Hausse des dépenses de santé : ${pct(h["Dérive annuelle"])} par an, de ${h["Année des données"]} à ${h["Année du tarif"]}`);
+  if (h["Frais"] != null) lignes.push(`Frais de gestion : ${pct(h["Frais"])} du prix hors taxe`);
+  if (h["Marge"] != null) lignes.push(`Marge : ${pct(h["Marge"])}`);
+  if (h["TSA"] != null) lignes.push(`Taxe de solidarité additionnelle (TSA) : ${pct(h["TSA"])}`);
+  document.getElementById("liste-hypotheses").innerHTML = lignes.map(l => `<li>${echapper(l)}</li>`).join("");
+}
+
+function remplirChoix() {
+  const sa = document.getElementById("choix-age"), sr = document.getElementById("choix-region");
+  sa.innerHTML = T.tranches_age.map(t => `<option value="${t.code}">${t.libelle}</option>`).join("");
+  sr.innerHTML = T.regions.map(r => `<option value="${r.code}">${echapper(r.libelle)}</option>`).join("");
+  sa.value = etat.age; sr.value = etat.region;
+  sa.addEventListener("change", () => { etat.age = +sa.value; miseAJour(true); });
+  sr.addEventListener("change", () => { etat.region = +sr.value; miseAJour(true); });
+}
+
+function liens() {
+  const li = document.getElementById("https://www.linkedin.com/in/marie-ange-kouame-75a4a427b/"), em = document.getElementById("kouamemarieange674@gmail.com");
+  if (CONTACT.linkedin) { li.href = CONTACT.linkedin; li.hidden = false; }
+  if (CONTACT.email) { em.href = "mailto:" + CONTACT.email; em.hidden = false; }
+  document.querySelectorAll("[data-lien-code]").forEach(a => a.href = DEPOT);
+}
+
+liens();
+fetch("tarif.json")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => {
+    T = data;
+    const c = devis(CLAIRE.age, CLAIRE.region, CLAIRE.formule);
+    document.querySelectorAll("[data-claire-prix]").forEach(e => e.textContent = euros(c.mensuel));
+    document.getElementById("version").textContent = T.version;
+    dessinerCalcul(document.getElementById("calcul-claire"), CLAIRE.age, CLAIRE.region, CLAIRE.formule, false);
+    remplirChoix();
+    miseAJour(false);
+    exempleApi();
+    hypotheses();
+  })
+  .catch(() => { document.getElementById("erreur-chargement").hidden = false; });
 </script>
 </body>
 </html>
