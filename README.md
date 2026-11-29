@@ -5,6 +5,7 @@ puis vérifier qu'il est **équitable** et **explicable**, comme l'exigera l'AI 
 en assurance santé (systèmes « à haut risque », obligations applicables à partir de décembre 2027).
 
 **Démo en ligne :** voir la page GitHub Pages du dépôt (dossier `docs/`).
+**Rapport technique :** [docs/rapport-technique.pdf](docs/rapport-technique.pdf)
 **Auteure :** Marie Ange Kouame — Master 2 MIASHS Ingénierie décisionnelle et optimisation (UCO Angers), data analyst en alternance.
 
 ---
