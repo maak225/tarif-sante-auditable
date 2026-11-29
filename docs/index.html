@@ -562,10 +562,10 @@
 </footer>
 
 <script>
-// ---------- À compléter : vos liens de contact (laisser "" pour masquer le bouton) ----------
+
 const CONTACT = {
-  linkedin: "",   // ex. "https://www.linkedin.com/in/votre-profil/"
-  email: ""       // ex. "prenom.nom@exemple.com"
+  linkedin: "https://www.linkedin.com/in/marie-ange-kouame-75a4a427b/",
+  email: "kouamemarieange674@gmail.com"
 };
 const DEPOT = "https://github.com/maak225/tarif-sante-auditable";
 const CLAIRE = { age: 50, region: 53, formule: "Confort" };
@@ -710,8 +710,7 @@ function remplirChoix() {
 }
 
 function liens() {
-  const li = document.getElementById("https://www.linkedin.com/in/marie-ange-kouame-75a4a427b/"), em = document.getElementById("kouamemarieange674@gmail.com");
-  if (CONTACT.linkedin) { li.href = CONTACT.linkedin; li.hidden = false; }
+  const li = document.getElementById("lien-linkedin"), em = document.getElementById("lien-email");  if (CONTACT.linkedin) { li.href = CONTACT.linkedin; li.hidden = false; }
   if (CONTACT.email) { em.href = "mailto:" + CONTACT.email; em.hidden = false; }
   document.querySelectorAll("[data-lien-code]").forEach(a => a.href = DEPOT);
 }
